@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Juego Alertas de Calidad 2026 — Horse Argentina</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --orange:#FE6300;--dark:#29343D;--white:#fff;
+  --c1:#DC2626;--c1b:#FEE2E2;--c1t:#7F1D1D;
+  --c2:#2563EB;--c2b:#DBEAFE;--c2t:#1E3A5F;
+  --c3:#D97706;--c3b:#FEF3C7;--c3t:#78350F;
+  --c4:#7C3AED;--c4b:#F3E8FF;--c4t:#3B0764;
+  --c5:#16A34A;--c5b:#DCFCE7;--c5t:#14532D;
+  --gray:#657E8E;--grayxs:#F3F4F6;--graylt:#E5E7EB;
+}
+body{font-family:Arial,sans-serif;background:#F6F6F6;min-height:100vh}
+.screen{display:none;flex-direction:column;min-height:100vh}
+.screen.active{display:flex}
+.hdr{background:var(--dark);padding:12px 16px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.hdr-badge{background:var(--orange);border-radius:8px;width:42px;height:42px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;line-height:1.2;text-align:center;flex-shrink:0}
+.hdr-title{color:#fff;font-size:14px;font-weight:700}
+.hdr-sub{color:#A8B4BE;font-size:10px;margin-top:1px}
+.strip{background:var(--orange);text-align:center;padding:7px 12px;font-size:10px;font-weight:700;color:#fff;flex-shrink:0}
+.content{flex:1;padding:12px}
+/* BIENVENIDA */
+.welcome-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:16px}
+.big-badge{background:var(--orange);border-radius:14px;width:76px;height:76px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;line-height:1.3;text-align:center}
+.welcome-title{font-size:20px;font-weight:700;color:var(--dark);text-align:center}
+.welcome-sub{font-size:12px;color:var(--gray);text-align:center;line-height:1.6;max-width:320px}
+.name-wrap{width:100%;max-width:320px}
+.name-wrap label{display:block;font-size:11px;font-weight:700;color:var(--gray);margin-bottom:5px;text-transform:uppercase;letter-spacing:.4px}
+.name-wrap input{width:100%;padding:13px 15px;font-size:16px;border:2px solid var(--graylt);border-radius:11px;background:#fff;color:var(--dark);outline:none;transition:border-color .2s}
+.name-wrap input:focus{border-color:var(--orange)}
+.btn-start{width:100%;max-width:320px;padding:15px;background:var(--orange);color:#fff;border:none;border-radius:11px;font-size:15px;font-weight:700;cursor:pointer}
+.btn-start:disabled{opacity:.35;cursor:default}
+.acts-preview{width:100%;max-width:320px;display:flex;flex-direction:column;gap:7px}
+.act-pill{display:flex;align-items:center;gap:10px;background:#fff;border-radius:10px;padding:10px 12px;border:.5px solid var(--graylt)}
+.act-pill-num{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0}
+.act-pill-txt{font-size:12px;font-weight:700;color:var(--dark)}
+.act-pill-sub{font-size:10px;color:var(--gray)}
+/* PROGRESO */
+.prog-wrap{padding:9px 14px 0;background:#fff;border-bottom:.5px solid var(--graylt);flex-shrink:0}
+.prog-label{display:flex;justify-content:space-between;font-size:11px;color:var(--gray);margin-bottom:4px}
+.prog-bar{height:5px;background:var(--graylt);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;background:var(--orange);border-radius:3px;transition:width .4s}
+/* ACT HEADER */
+.act-hdr{border-radius:10px;padding:10px 13px 9px;margin-bottom:10px}
+/* ACT 1 — VERDADERO/FALSO */
+.vf-list{display:flex;flex-direction:column;gap:9px}
+.vf-card{background:#fff;border-radius:10px;border:1.5px solid var(--graylt);overflow:hidden}
+.vf-stmt{padding:12px 13px;font-size:13px;font-weight:700;color:var(--dark);line-height:1.4}
+.vf-btns{display:grid;grid-template-columns:1fr 1fr;border-top:.5px solid var(--graylt)}
+.vf-btn{padding:10px;font-size:12px;font-weight:700;text-align:center;cursor:pointer}
+.vf-btn.v{color:var(--c5t);background:var(--c5b)}
+.vf-btn.f{color:var(--c1t);background:var(--c1b)}
+.vf-btn.sel-v{background:#16A34A;color:#fff}
+.vf-btn.sel-f{background:#DC2626;color:#fff}
+.vf-reveal{padding:9px 12px;font-size:11px;line-height:1.5;display:none;border-top:.5px solid var(--graylt)}
+.vf-card.answered .vf-reveal{display:block}
+/* ACT 2 — RELACIONAR */
+.rel-wrap{display:flex;gap:8px;align-items:flex-start}
+.rel-left{flex:1;display:flex;flex-direction:column;gap:6px}
+.rel-right{width:100px;flex-shrink:0;display:flex;flex-direction:column;gap:6px}
+.rel-sit{background:#fff;border-radius:9px;padding:9px 10px;border:1.5px solid var(--graylt);cursor:pointer;font-size:11px;font-weight:700;color:var(--dark);line-height:1.3;transition:all .15s;display:flex;align-items:center;gap:7px;min-height:48px}
+.rel-sit.sel{border-color:var(--orange);background:#FFF7F0}
+.rel-sit.done{opacity:.55;cursor:default}
+.rel-fam{border-radius:9px;padding:9px 6px;text-align:center;cursor:pointer;transition:all .15s;border:1.5px solid transparent}
+.rel-fam:active{transform:scale(.95)}
+.rel-fam-code{font-size:10px;font-weight:700;color:#fff;line-height:1.3}
+.rel-fam.done{opacity:.4;cursor:default}
+.rel-result{border-radius:9px;padding:11px 13px;font-size:12px;font-weight:700;text-align:center;margin-top:8px;display:none}
+/* ACT 3 — ACCION CORRECTA */
+.sit-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.sit-card{background:#fff;border-radius:10px;border:1.5px solid var(--graylt);overflow:hidden;cursor:pointer}
+.sit-card.answered{cursor:default}
+.sit-img{padding:14px 10px 6px;text-align:center;font-size:32px}
+.sit-lbl{font-size:11px;font-weight:700;text-align:center;padding:0 8px 8px;color:var(--dark);line-height:1.3}
+.sit-btns{display:grid;grid-template-columns:1fr 1fr;border-top:.5px solid var(--graylt)}
+.sit-btn{padding:8px 4px;font-size:11px;font-weight:700;text-align:center;cursor:pointer}
+.sit-btn.ok{color:var(--c5t);background:var(--c5b)}
+.sit-btn.nok{color:var(--c1t);background:var(--c1b)}
+.sit-btn.sel-ok{background:#16A34A;color:#fff}
+.sit-btn.sel-nok{background:#DC2626;color:#fff}
+.sit-reveal{padding:7px 10px;font-size:10px;line-height:1.4;border-top:.5px solid var(--graylt);display:none}
+.sit-card.answered .sit-reveal{display:block}
+/* ACT 4 — MEMORY */
+.mem-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.mem-card{aspect-ratio:1;border-radius:9px;border:1.5px solid var(--graylt);cursor:pointer;position:relative;overflow:hidden;transition:transform .15s}
+.mem-card:active{transform:scale(.92)}
+.mem-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;transition:opacity .22s}
+.mem-front{background:var(--grayxs)}
+.mem-back{opacity:0}
+.mem-card.flipped .mem-front{opacity:0}
+.mem-card.flipped .mem-back{opacity:1}
+.mem-emoji{font-size:20px}
+.mem-qlbl{font-size:7.5px;text-align:center;margin-top:2px;line-height:1.25;font-weight:700;color:var(--gray)}
+.mem-s{font-size:10px;font-weight:700;text-align:center;line-height:1.3;padding:2px}
+.mem-status{text-align:center;padding:9px;font-size:12px;color:var(--gray);margin-top:6px}
+/* BTN NEXT */
+.btn-next{width:100%;padding:14px;background:var(--dark);color:#fff;border:none;border-radius:11px;font-size:14px;font-weight:700;cursor:pointer;margin-top:12px}
+.btn-next:disabled{opacity:.28;cursor:default}
+/* RESULTADO */
+.result-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:14px;text-align:center}
+.result-badge{width:86px;height:86px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px}
+.result-name{font-size:20px;font-weight:700;color:var(--dark)}
+.result-nivel{font-size:13px;font-weight:700;margin-top:-3px}
+.result-score-wrap{background:#fff;border-radius:14px;padding:16px 22px;border:.5px solid var(--graylt);width:100%;max-width:300px}
+.result-score-num{font-size:42px;font-weight:700;color:var(--orange)}
+.result-score-label{font-size:11px;color:var(--gray);margin-top:-2px}
+.result-breakdown{width:100%;max-width:300px;display:flex;flex-direction:column;gap:5px}
+.result-row{display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:9px;padding:9px 13px;border:.5px solid var(--graylt)}
+.result-row-s{font-size:11px;font-weight:700}
+.result-row-pts{font-size:13px;font-weight:700;color:var(--orange)}
+.result-msg{font-size:12px;color:var(--gray);line-height:1.6;max-width:300px}
+.reg-card{background:#fff;border-radius:13px;padding:14px;border:.5px solid var(--graylt);width:100%;max-width:300px;text-align:left}
+.reg-title{font-size:10px;font-weight:700;color:var(--gray);margin-bottom:8px;text-transform:uppercase;letter-spacing:.4px}
+.reg-row{display:flex;justify-content:space-between;font-size:11px;padding:4px 0;border-bottom:.5px solid var(--graylt)}
+.reg-row:last-child{border-bottom:none}
+.reg-key{color:var(--gray)}
+.reg-val{font-weight:700;color:var(--dark)}
+.btn-reiniciar{padding:13px 26px;background:var(--orange);color:#fff;border:none;border-radius:11px;font-size:13px;font-weight:700;cursor:pointer}
+/* ADMIN */
+.adm-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:11px}
+.adm-stat{background:#fff;border-radius:9px;padding:11px 7px;text-align:center;border:.5px solid var(--graylt)}
+.adm-stat-n{font-size:20px;font-weight:700}
+.adm-stat-l{font-size:9px;color:var(--gray);margin-top:2px}
+.adm-hdr-row{background:var(--dark);padding:9px 12px;display:grid;grid-template-columns:1fr 44px 90px 64px;gap:4px}
+.adm-th{font-size:9px;font-weight:700;color:#A8B4BE}
+.adm-th.c{text-align:center}
+.adm-row{padding:9px 12px;display:grid;grid-template-columns:1fr 44px 90px 64px;gap:4px;align-items:center;border-bottom:.5px solid var(--grayxs)}
+.adm-row:nth-child(even){background:#F9FAFB}
+.adm-row:nth-child(odd){background:#fff}
+.adm-name{font-size:11px;font-weight:700;color:var(--dark)}
+.adm-pts{text-align:center;font-size:13px;font-weight:700;color:var(--orange)}
+.adm-nivel{text-align:center}
+.adm-nivel span{font-size:8px;font-weight:700;padding:2px 5px;border-radius:20px}
+.adm-date{text-align:center;font-size:9px;color:var(--gray);line-height:1.4}
+.adm-empty{padding:26px;text-align:center;color:var(--gray);font-size:12px}
+.adm-actions{display:flex;gap:7px;margin-top:11px}
+.btn-csv{flex:1;padding:12px;background:#16A34A;color:#fff;border:none;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer}
+.btn-del{padding:12px 14px;background:#FEE2E2;color:#DC2626;border:none;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer}
+.btn-exit{padding:12px 14px;background:var(--grayxs);color:var(--dark);border:none;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer}
+.modal-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1000;align-items:center;justify-content:center}
+.modal-ov.open{display:flex}
+.modal-box{background:#fff;border-radius:15px;padding:22px 18px;width:90%;max-width:310px;text-align:center}
+.modal-ico{font-size:28px;margin-bottom:7px}
+.modal-title{font-size:15px;font-weight:700;color:var(--dark);margin-bottom:3px}
+.modal-sub{font-size:11px;color:var(--gray);margin-bottom:14px}
+.modal-inp{width:100%;padding:11px 13px;border:2px solid var(--graylt);border-radius:10px;font-size:14px;margin-bottom:9px;outline:none;text-align:center}
+.modal-inp:focus{border-color:var(--orange)}
+.modal-err{display:none;color:#DC2626;font-size:11px;margin-bottom:8px}
+.modal-btns{display:flex;gap:7px}
+.modal-btns button{flex:1;padding:11px;border:none;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer}
+.btn-cancel{background:var(--grayxs);color:var(--dark)}
+.btn-enter{background:var(--dark);color:#fff}
+.lock-btn{position:fixed;bottom:10px;right:10px;z-index:900;width:32px;height:32px;border-radius:50%;background:var(--dark);border:none;color:var(--gray);font-size:13px;cursor:pointer;opacity:.25}
+</style>
+</head>
+<body>
+
+<!-- BIENVENIDA -->
+<div class="screen active" id="s-welcome">
+  <div class="hdr">
+    <div class="hdr-badge">AQ<br>2026</div>
+    <div><div class="hdr-title">Juego Alertas de Calidad</div><div class="hdr-sub">Horse Argentina · Lecciones Aprendidas</div></div>
+  </div>
+  <div class="welcome-body">
+    <div class="big-badge">AQ<br>2026</div>
+    <div class="welcome-title">¿Aprendiste de las alertas?</div>
+    <div class="welcome-sub">4 actividades basadas en las 15 alertas reales de 2026 · Respondé con lo que aprendiste en el panel</div>
+    <div class="name-wrap">
+      <label>Tu nombre</label>
+      <input id="nombre-input" type="text" placeholder="Escribí tu nombre..." autocomplete="off" autocorrect="off" spellcheck="false">
+    </div>
+    <div class="acts-preview">
+      <div class="act-pill"><div class="act-pill-num" style="background:#DC2626">1</div><div><div class="act-pill-txt">Verdadero o Falso</div><div class="act-pill-sub">8 afirmaciones basadas en las filminas</div></div></div>
+      <div class="act-pill"><div class="act-pill-num" style="background:#2563EB">2</div><div><div class="act-pill-txt">Relacioná el defecto</div><div class="act-pill-sub">Uní cada situación con su familia</div></div></div>
+      <div class="act-pill"><div class="act-pill-num" style="background:#D97706">3</div><div><div class="act-pill-txt">¿Acción correcta?</div><div class="act-pill-sub">8 situaciones · ¿Se actuó bien o mal?</div></div></div>
+      <div class="act-pill"><div class="act-pill-num" style="background:#7C3AED">4</div><div><div class="act-pill-txt">Memory Lecciones</div><div class="act-pill-sub">10 tarjetas · Defecto con su lección</div></div></div>
+    </div>
+    <button class="btn-start" id="btn-start" disabled onclick="startGame()">Empezar el juego</button>
+  </div>
+</div>
+
+<!-- ACT 1 -->
+<div class="screen" id="s-act1">
+  <div class="hdr"><div class="hdr-badge">AQ</div><div><div class="hdr-title" id="hdr1"></div><div class="hdr-sub">Actividad 1 de 4</div></div></div>
+  <div class="prog-wrap"><div class="prog-label"><span>Progreso</span><span id="prog1">0/8</span></div><div class="prog-bar"><div class="prog-fill" id="pbar1" style="width:0%"></div></div></div>
+  <div class="content">
+    <div class="act-hdr" style="background:#DC2626;border-radius:10px">
+      <div style="font-size:10px;font-weight:700;color:rgba(255,255,255,.8)">ACTIVIDAD 1 · VERDADERO O FALSO</div>
+      <div style="font-size:15px;font-weight:700;color:#fff;margin-top:2px">¿Es correcto o no?</div>
+      <div style="font-size:11px;color:rgba(255,255,255,.85);margin-top:3px;line-height:1.4">Leé cada afirmación y marcá si es VERDADERA o FALSA según el panel</div>
+    </div>
+    <div class="vf-list" id="vf-list" style="margin-top:10px"></div>
+    <button class="btn-next" id="btn-next1" disabled onclick="goAct(2)">Siguiente actividad →</button>
+  </div>
+</div>
+
+<!-- ACT 2 -->
+<div class="screen" id="s-act2">
+  <div class="hdr"><div class="hdr-badge">AQ</div><div><div class="hdr-title" id="hdr2"></div><div class="hdr-sub">Actividad 2 de 4</div></div></div>
+  <div class="prog-wrap"><div class="prog-label"><span>Progreso</span><span id="prog2">0/5</span></div><div class="prog-bar"><div class="prog-fill" id="pbar2" style="width:0%"></div></div></div>
+  <div class="content">
+    <div class="act-hdr" style="background:#2563EB;border-radius:10px">
+      <div style="font-size:10px;font-weight:700;color:rgba(255,255,255,.8)">ACTIVIDAD 2 · RELACIONÁ EL DEFECTO</div>
+      <div style="font-size:15px;font-weight:700;color:#fff;margin-top:2px">¿Qué familia de defecto es?</div>
+      <div style="font-size:11px;color:rgba(255,255,255,.85);margin-top:3px;line-height:1.4">Tocá una situación (izquierda) y luego su familia de defecto (derecha)</div>
+    </div>
+    <div class="rel-wrap" style="margin-top:10px">
+      <div class="rel-left" id="rel-left"></div>
+      <div class="rel-right" id="rel-right"></div>
+    </div>
+    <div id="rel-result" class="rel-result"></div>
+    <button class="btn-next" id="btn-next2" disabled onclick="goAct(3)">Siguiente actividad →</button>
+  </div>
+</div>
+
+<!-- ACT 3 -->
+<div class="screen" id="s-act3">
+  <div class="hdr"><div class="hdr-badge">AQ</div><div><div class="hdr-title" id="hdr3"></div><div class="hdr-sub">Actividad 3 de 4</div></div></div>
+  <div class="prog-wrap"><div class="prog-label"><span>Progreso</span><span id="prog3">0/8</span></div><div class="prog-bar"><div class="prog-fill" id="pbar3" style="width:0%"></div></div></div>
+  <div class="content">
+    <div class="act-hdr" style="background:#D97706;border-radius:10px">
+      <div style="font-size:10px;font-weight:700;color:rgba(255,255,255,.8)">ACTIVIDAD 3 · ACCION CORRECTA</div>
+      <div style="font-size:15px;font-weight:700;color:#fff;margin-top:2px">¿Se actuó bien o mal?</div>
+      <div style="font-size:11px;color:rgba(255,255,255,.85);margin-top:3px;line-height:1.4">Ante cada situación, indicá si la reacción descripta es CORRECTA o INCORRECTA</div>
+    </div>
+    <div class="sit-grid" id="sit-grid" style="margin-top:10px"></div>
+    <button class="btn-next" id="btn-next3" disabled onclick="goAct(4)">Siguiente actividad →</button>
+  </div>
+</div>
+
+<!-- ACT 4 -->
+<div class="screen" id="s-act4">
+  <div class="hdr"><div class="hdr-badge">AQ</div><div><div class="hdr-title" id="hdr4"></div><div class="hdr-sub">Actividad 4 de 4</div></div></div>
+  <div class="prog-wrap"><div class="prog-label"><span>Reveladas</span><span id="prog4">0/10</span></div><div class="prog-bar"><div class="prog-fill" id="pbar4" style="width:0%"></div></div></div>
+  <div class="content">
+    <div class="act-hdr" style="background:#7C3AED;border-radius:10px">
+      <div style="font-size:10px;font-weight:700;color:rgba(255,255,255,.8)">ACTIVIDAD 4 · MEMORY LECCIONES</div>
+      <div style="font-size:15px;font-weight:700;color:#fff;margin-top:2px">¿Cuál es la lección?</div>
+      <div style="font-size:11px;color:rgba(255,255,255,.85);margin-top:3px;line-height:1.4">Tocá cada tarjeta para revelar la lección clave que corresponde al defecto</div>
+    </div>
+    <div class="mem-grid" id="mem-grid" style="margin-top:10px"></div>
+    <div class="mem-status" id="mem-status">Tocá las tarjetas para descubrir las lecciones</div>
+    <button class="btn-next" id="btn-next4" disabled onclick="showResult()">Ver mi resultado →</button>
+  </div>
+</div>
+
+<!-- RESULTADO -->
+<div class="screen" id="s-result">
+  <div class="hdr"><div class="hdr-badge">AQ</div><div><div class="hdr-title">Mi resultado</div><div class="hdr-sub">Horse Argentina · Alertas de Calidad 2026</div></div></div>
+  <div class="result-body">
+    <div class="result-badge" id="res-badge"></div>
+    <div class="result-name" id="res-name"></div>
+    <div class="result-nivel" id="res-nivel"></div>
+    <div class="result-score-wrap"><div class="result-score-num" id="res-score"></div><div class="result-score-label">puntos sobre 26 posibles</div></div>
+    <div class="result-breakdown" id="res-breakdown"></div>
+    <div class="result-msg" id="res-msg"></div>
+    <div class="reg-card"><div class="reg-title">Registro de participacion</div><div id="res-reg-rows"></div></div>
+    <button class="btn-reiniciar" onclick="reiniciar()">Jugar de nuevo</button>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div class="screen" id="s-admin">
+  <div class="hdr"><div class="hdr-badge">ADM</div><div><div class="hdr-title">Panel de resultados</div><div class="hdr-sub">Horse Argentina · Solo administrador</div></div></div>
+  <div class="strip">Registro — Juego Alertas de Calidad 2026</div>
+  <div class="content">
+    <div class="adm-stats" id="adm-stats"></div>
+    <div style="background:#fff;border-radius:10px;border:.5px solid var(--graylt);overflow:hidden">
+      <div class="adm-hdr-row"><div class="adm-th">NOMBRE</div><div class="adm-th c">PTS</div><div class="adm-th c">NIVEL</div><div class="adm-th c">FECHA</div></div>
+      <div id="adm-list" style="max-height:55vh;overflow-y:auto"></div>
+    </div>
+    <div class="adm-actions">
+      <button class="btn-csv" onclick="exportCSV()">Exportar CSV</button>
+      <button class="btn-del" onclick="clearAll()">Borrar</button>
+      <button class="btn-exit" onclick="goScreen('s-welcome')">Salir</button>
+    </div>
+  </div>
+</div>
+
+<button class="lock-btn" onclick="openModal()">&#x1F512;</button>
+<div class="modal-ov" id="adm-modal">
+  <div class="modal-box">
+    <div class="modal-ico">&#x1F512;</div>
+    <div class="modal-title">Acceso restringido</div>
+    <div class="modal-sub">Ingresa la contrasena de administrador</div>
+    <input id="adm-pwd" class="modal-inp" type="password" placeholder="Contrasena..." onkeydown="if(event.key==='Enter')checkPwd()">
+    <div id="adm-err" class="modal-err">Contrasena incorrecta</div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+      <button class="btn-enter" onclick="checkPwd()">Ingresar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var userName="",score={a1:0,a2:0,a3:0,a4:0};
+var REG_KEY="juego_alertas_horse_2026";
+
+document.getElementById("nombre-input").addEventListener("input",function(){
+  document.getElementById("btn-start").disabled=this.value.trim().length<2;
+});
+document.getElementById("nombre-input").addEventListener("keydown",function(e){
+  if(e.key==="Enter"&&this.value.trim().length>=2)startGame();
+});
+function startGame(){
+  userName=document.getElementById("nombre-input").value.trim();
+  if(!userName)return;
+  ["1","2","3","4"].forEach(function(n){document.getElementById("hdr"+n).textContent=userName;});
+  buildAct1();buildAct2();buildAct3();buildAct4();
+  goScreen("s-act1");
+}
+function goScreen(id){
+  document.querySelectorAll(".screen").forEach(function(s){s.classList.remove("active");});
+  document.getElementById(id).classList.add("active");
+  window.scrollTo(0,0);
+}
+function goAct(n){goScreen("s-act"+n);}
+
+/* === ACT 1: VERDADERO / FALSO === */
+/* Basado 100% en el contenido de las 10 filminas del PDF */
+var VF=[
+  {stmt:"Una alerta de calidad es un castigo hacia el area que cometio el error.",
+   ok:false,
+   why:"FALSO. Segun el panel: una alerta es una oportunidad de aprendizaje, no un castigo. Lo que paso una vez puede no volver a pasar si aprendemos de ello."},
+  {stmt:"8 de las 15 alertas analizadas pertenecen a la familia chalas, rebarbas y agujeros sin destapar.",
+   ok:true,
+   why:"VERDADERO. Es el dato clave del resumen: 8 de 15 alertas corresponden a esa familia — la mas repetida del ano."},
+  {stmt:"Para liberar un agujero funcional alcanza con inspeccion visual general.",
+   ok:false,
+   why:"FALSO. El panel es claro: mirar no alcanza. El control debe simular o verificar la funcion usando calibre PASA, DPA o paso libre."},
+  {stmt:"Una zona sin ejemplo OK/NOK es una zona que se normaliza.",
+   ok:true,
+   why:"VERDADERO. Es la leccion clave de la Familia 2 (Fisura/Rotura): sin referencia visual, el operario no sabe donde mirar y el defecto se normaliza."},
+  {stmt:"Las incrustaciones se previenen mejor auditando el mecanizado que controlando la etapa de fusion.",
+   ok:false,
+   why:"FALSO. El panel indica lo opuesto: las incrustaciones se previenen en fusion — filtros ceramicos, limpieza de hornos y escorificado. Esperar al mecanizado es tarde."},
+  {stmt:"Si el aprendizaje no entra al sistema, queda como accion temporal.",
+   ok:true,
+   why:"VERDADERO. Es la frase central del panel, presentada en la filmina de apertura y en el cierre."},
+  {stmt:"Fabricacion controla, el supervisor asegura, y Calidad audita — los tres son necesarios.",
+   ok:true,
+   why:"VERDADERO. Es la frase textual de la filmina de roles: el operario controla, el supervisor asegura, Calidad audita."},
+  {stmt:"Una rebarba cortante es solo un problema de calidad del producto, no de seguridad del operador.",
+   ok:false,
+   why:"FALSO. El panel es explicito: rebarba cortante = calidad + seguridad. Urgencia alta, no se normaliza."},
+];
+var vf_done=0;
+function buildAct1(){
+  var g=document.getElementById("vf-list");g.innerHTML="";vf_done=0;score.a1=0;
+  VF.forEach(function(item,i){
+    var d=document.createElement("div");d.className="vf-card";
+    d.innerHTML='<div class="vf-stmt">'+item.stmt+'</div>'+
+      '<div class="vf-btns">'+
+        '<div class="vf-btn v" onclick="ansVF('+i+',true)">&#10003; VERDADERO</div>'+
+        '<div class="vf-btn f" onclick="ansVF('+i+',false)">&#10007; FALSO</div>'+
+      '</div>'+
+      '<div class="vf-reveal" style="background:'+(item.ok?"#F0FDF4":"#FFF2F2")+';color:'+(item.ok?"#14532D":"#7F1D1D")+'">'+
+        (item.ok?"✅ ":"❌ ")+item.why+'</div>';
+    g.appendChild(d);
+  });
+}
+function ansVF(i,userAns){
+  var cards=document.querySelectorAll(".vf-card");
+  var card=cards[i];
+  if(card.classList.contains("answered"))return;
+  card.classList.add("answered");
+  var btns=card.querySelectorAll(".vf-btn");
+  var correct=VF[i].ok===userAns;
+  if(correct)score.a1++;
+  btns[userAns?0:1].className="vf-btn "+(userAns?"sel-v":"sel-f");
+  if(!correct)btns[VF[i].ok?0:1].className="vf-btn "+(VF[i].ok?"sel-v":"sel-f");
+  vf_done++;
+  document.getElementById("prog1").textContent=vf_done+"/8";
+  document.getElementById("pbar1").style.width=Math.round(vf_done/8*100)+"%";
+  if(vf_done===8)document.getElementById("btn-next1").disabled=false;
+}
+
+/* === ACT 2: RELACIONAR === */
+/* Situaciones reales de las alertas analizadas en el panel */
+var REL=[
+  {emoji:"&#128295;",txt:"Agujero 209 pasante impidio montaje del perno en Nissan",fam:"Chala/Agujero",fc:"#DC2626",fb:"#FEE2E2"},
+  {emoji:"&#128165;",txt:"Fisura en zona H no focalizada llego al cliente",fam:"Fisura/Rotura",fc:"#7C3AED",fb:"#F3E8FF"},
+  {emoji:"&#9881;",txt:"Rebarba en cara 200 con riesgo de contaminar silicona",fam:"Rebarba Desprendible",fc:"#D97706",fb:"#FEF3C7"},
+  {emoji:"&#127981;",txt:"Incrustaciones que rompieron herramienta en mecanizado",fam:"Incrustaciones",fc:"#2563EB",fb:"#DBEAFE"},
+  {emoji:"&#128230;",txt:"Pieza sin aleta clamp por mal llenado en inyeccion",fam:"Mal Llenado",fc:"#16A34A",fb:"#DCFCE7"},
+];
+var FAMS_MIX=[
+  {fam:"Fisura/Rotura",    fc:"#7C3AED",fb:"#F3E8FF"},
+  {fam:"Chala/Agujero",   fc:"#DC2626",fb:"#FEE2E2"},
+  {fam:"Mal Llenado",     fc:"#16A34A",fb:"#DCFCE7"},
+  {fam:"Rebarba Desprendible",fc:"#D97706",fb:"#FEF3C7"},
+  {fam:"Incrustaciones",  fc:"#2563EB",fb:"#DBEAFE"},
+];
+var selRel=null,relDone=0;
+function buildAct2(){
+  var L=document.getElementById("rel-left"),R=document.getElementById("rel-right");
+  L.innerHTML="";R.innerHTML="";selRel=null;relDone=0;score.a2=0;
+  REL.forEach(function(m,i){
+    var d=document.createElement("div");d.className="rel-sit";d.dataset.idx=i;
+    d.innerHTML='<span style="font-size:20px;flex-shrink:0">'+m.emoji+'</span><span>'+m.txt+'</span>';
+    d.onclick=function(){selectRelSit(i,d);};
+    L.appendChild(d);
+  });
+  FAMS_MIX.forEach(function(f){
+    var d=document.createElement("div");d.className="rel-fam";
+    d.style.background=f.fc;d.dataset.fam=f.fam;
+    d.innerHTML='<div class="rel-fam-code">'+f.fam+'</div>';
+    d.onclick=function(){selectRelFam(f.fam,d);};
+    R.appendChild(d);
+  });
+}
+function selectRelSit(i,el){
+  if(el.classList.contains("done"))return;
+  selRel=i;
+  document.querySelectorAll(".rel-sit").forEach(function(e){e.classList.remove("sel");});
+  el.classList.add("sel");
+}
+function selectRelFam(fam,el){
+  if(selRel===null||el.classList.contains("done"))return;
+  var correct=REL[selRel].fam===fam;
+  var sits=document.querySelectorAll(".rel-sit");
+  if(correct){
+    score.a2++;relDone++;
+    sits[selRel].classList.add("done");sits[selRel].classList.remove("sel");
+    sits[selRel].style.borderColor=REL[selRel].fc;sits[selRel].style.background=REL[selRel].fb;
+    el.classList.add("done");
+    document.getElementById("prog2").textContent=relDone+"/5";
+    document.getElementById("pbar2").style.width=Math.round(relDone/5*100)+"%";
+    if(relDone===5){
+      document.getElementById("btn-next2").disabled=false;
+      var r=document.getElementById("rel-result");
+      r.style.display="block";r.style.background="#DCFCE7";r.style.color="#14532D";
+      r.textContent="Perfecto! Relacionaste las 5 situaciones con su familia de defecto.";
+    }
+  } else {
+    var orig=el.style.background;
+    el.style.background="#FEE2E2";
+    setTimeout(function(){if(!el.classList.contains("done"))el.style.background=orig;},500);
+  }
+  selRel=null;
+  document.querySelectorAll(".rel-sit").forEach(function(e){e.classList.remove("sel");});
+}
+
+/* === ACT 3: ACCION CORRECTA === */
+/* Basado en los roles (filmina 8) y checklist (filmina 9) */
+var SIT=[
+  {emoji:"&#128270;",lbl:"Agujero funcional: se verifica con calibre PASA antes de liberar la pieza",ok:true,
+   why:"CORRECTO. El control debe simular o verificar la funcion. Calibre PASA, DPA o paso libre — no solo visual."},
+  {emoji:"&#128065;",lbl:"Control de zona H: el operario mira la pieza en general sin referencia OK/NOK",ok:false,
+   why:"INCORRECTO. Sin ejemplo OK/NOK y zona exacta, el operario no sabe donde mirar y el defecto se normaliza."},
+  {emoji:"&#9989;",lbl:"Pieza controlada al 100%: se marca con conformidad de forma auditable",ok:true,
+   why:"CORRECTO. La marca es la evidencia. Sin marca auditable, el control 100% no puede verificarse."},
+  {emoji:"&#128295;",lbl:"DPA no disponible: el operario aplica modo degradado — visual 100% + pieza patron + avisa al JU",ok:true,
+   why:"CORRECTO. Es la gestion del modo degradado: alternativas autorizadas y documentadas ante indisponibilidad del dispositivo."},
+  {emoji:"&#128293;",lbl:"Rebarba cortante encontrada: se reporta solo como problema de calidad del producto",ok:false,
+   why:"INCORRECTO. Rebarba cortante = calidad + seguridad. Debe gestionarse con urgencia alta en ambas dimensiones."},
+  {emoji:"&#128203;",lbl:"Alerta cerrada con evidencia de eficacia: se actualiza PFMEA, plan de control e instruccion",ok:true,
+   why:"CORRECTO. El cierre de alerta requiere actualizacion documental del sistema para que el aprendizaje quede incorporado."},
+  {emoji:"&#127981;",lbl:"Incrustaciones detectadas en mecanizado: solo se informa al cliente, sin revisar fusion",ok:false,
+   why:"INCORRECTO. La accion debe ir al origen: filtros ceramicos, limpieza de hornos y frecuencia de escorificado en fusion."},
+  {emoji:"&#128269;",lbl:"Calidad audita a pie de maquina Y en producto terminado como dos barreras independientes",ok:true,
+   why:"CORRECTO. Son barreras distintas que no se reemplazan entre si. Las dos deben funcionar."},
+];
+var sit_done=0;
+function buildAct3(){
+  var g=document.getElementById("sit-grid");g.innerHTML="";sit_done=0;score.a3=0;
+  SIT.forEach(function(item,i){
+    var d=document.createElement("div");d.className="sit-card";
+    d.innerHTML='<div class="sit-img">'+item.emoji+'</div>'+
+      '<div class="sit-lbl">'+item.lbl+'</div>'+
+      '<div class="sit-btns">'+
+        '<div class="sit-btn ok" onclick="ansSIT('+i+',true)">&#10003; CORRECTO</div>'+
+        '<div class="sit-btn nok" onclick="ansSIT('+i+',false)">&#10007; INCORRECTO</div>'+
+      '</div>'+
+      '<div class="sit-reveal" style="background:'+(item.ok?"#F0FDF4":"#FFF2F2")+';color:'+(item.ok?"#14532D":"#7F1D1D")+'">'+item.why+'</div>';
+    g.appendChild(d);
+  });
+}
+function ansSIT(i,userAns){
+  var cards=document.querySelectorAll(".sit-card");
+  var card=cards[i];
+  if(card.classList.contains("answered"))return;
+  card.classList.add("answered");
+  var btns=card.querySelectorAll(".sit-btn");
+  var correct=SIT[i].ok===userAns;
+  if(correct)score.a3++;
+  btns[userAns?0:1].className="sit-btn "+(userAns?"sel-ok":"sel-nok");
+  if(!correct)btns[SIT[i].ok?0:1].className="sit-btn "+(SIT[i].ok?"sel-ok":"sel-nok");
+  sit_done++;
+  document.getElementById("prog3").textContent=sit_done+"/8";
+  document.getElementById("pbar3").style.width=Math.round(sit_done/8*100)+"%";
+  if(sit_done===8)document.getElementById("btn-next3").disabled=false;
+}
+
+/* === ACT 4: MEMORY === */
+/* Pares defecto → leccion clave directamente del panel */
+var MEM=[
+  {emoji:"&#128295;",lbl:"Agujero sin destapar bloquea montaje",lesson:"Usar calibre PASA o DPA — mirar no alcanza",fc:"#DC2626",fb:"#FEE2E2"},
+  {emoji:"&#128165;",lbl:"Fisura en zona H sin referencia",lesson:"Zona exacta con OK/NOK en estandar visual",fc:"#7C3AED",fb:"#F3E8FF"},
+  {emoji:"&#9881;",lbl:"Rebarba desprendible post-granallado",lesson:"Controlar despues del proceso que expone la rebarba",fc:"#D97706",fb:"#FEF3C7"},
+  {emoji:"&#127981;",lbl:"Incrustaciones en mecanizado",lesson:"Prevenir en fusion: filtros, limpieza, escorificado",fc:"#2563EB",fb:"#DBEAFE"},
+  {emoji:"&#128230;",lbl:"Faltante de material en inyeccion",lesson:"Pieza patron OK/NOK para faltantes de material",fc:"#16A34A",fb:"#DCFCE7"},
+  {emoji:"&#9986;",lbl:"Rebarba cortante — operador herido",lesson:"Rebarba cortante = calidad + seguridad. No se normaliza.",fc:"#DC2626",fb:"#FEE2E2"},
+  {emoji:"&#128209;",lbl:"Control 100% sin marca de conformidad",lesson:"Sin marca auditable el control no existe",fc:"#2563EB",fb:"#DBEAFE"},
+  {emoji:"&#128273;",lbl:"DPA no disponible sin protocolo",lesson:"Modo degradado formal: visual 100% + patron + JU",fc:"#D97706",fb:"#FEF3C7"},
+  {emoji:"&#128203;",lbl:"Alerta cerrada sin actualizar sistema",lesson:"El aprendizaje debe entrar al PFMEA y plan de control",fc:"#7C3AED",fb:"#F3E8FF"},
+  {emoji:"&#128064;",lbl:"Auditar sin verificar la marca de control",lesson:"Auditar defecto, marca y registros — todo junto",fc:"#16A34A",fb:"#DCFCE7"},
+];
+var memRev=0;
+function buildAct4(){
+  var g=document.getElementById("mem-grid");g.innerHTML="";memRev=0;score.a4=0;
+  var sh=MEM.slice().sort(function(){return Math.random()-.5;});
+  sh.forEach(function(m){
+    var d=document.createElement("div");d.className="mem-card";
+    d.innerHTML=
+      '<div class="mem-inner mem-front"><div class="mem-emoji">'+m.emoji+'</div><div class="mem-qlbl">'+m.lbl+'</div></div>'+
+      '<div class="mem-inner mem-back" style="background:'+m.fb+'"><div class="mem-s" style="color:'+m.fc+'">'+m.lesson+'</div></div>';
+    d.onclick=function(){
+      var wasFlipped=d.classList.contains("flipped");
+      d.classList.toggle("flipped");
+      if(!wasFlipped){
+        score.a4++;memRev++;
+        document.getElementById("prog4").textContent=memRev+"/10";
+        document.getElementById("pbar4").style.width=Math.round(memRev/10*100)+"%";
+        if(memRev===10){
+          document.getElementById("mem-status").textContent="Revelaste las 10 lecciones!";
+          document.getElementById("mem-status").style.color="#16A34A";
+          document.getElementById("btn-next4").disabled=false;
+        }
+      } else {if(memRev>0)memRev--;}
+    };
+    g.appendChild(d);
+  });
+}
+
+/* === RESULTADO === */
+var NIVELES=[
+  {min:22,label:"EXPERTO EN CALIDAD",emoji:"&#127775;",bg:"#D97706",msg:"Conoces a fondo las lecciones aprendidas. Sos un referente en tu area."},
+  {min:18,label:"MUY BIEN",emoji:"&#11088;",bg:"#2563EB",msg:"Dominas los conceptos del panel. Segui aplicandolos en el puesto."},
+  {min:12,label:"AVANZADO",emoji:"&#9989;",bg:"#16A34A",msg:"Buen nivel. Hay algunos puntos para repasar en las filminas."},
+  {min:6, label:"EN PROGRESO",emoji:"&#128311;",bg:"#7C3AED",msg:"Seguis aprendiendo. Volve al panel y juga de nuevo."},
+  {min:0, label:"INICIANDO",emoji:"&#128310;",bg:"#DC2626",msg:"Este es el punto de partida. Cada vuelta mejora."},
+];
+function showResult(){
+  var total=score.a1+score.a2+score.a3+score.a4;
+  var nivel=NIVELES.find(function(n){return total>=n.min;});
+  saveReg(userName,total,nivel.label,Object.assign({},score));
+  document.getElementById("res-badge").innerHTML=nivel.emoji;
+  document.getElementById("res-badge").style.background=nivel.bg+"22";
+  document.getElementById("res-badge").style.border="2px solid "+nivel.bg;
+  document.getElementById("res-name").textContent=userName;
+  document.getElementById("res-nivel").textContent=nivel.label;
+  document.getElementById("res-nivel").style.color=nivel.bg;
+  document.getElementById("res-score").textContent=total;
+  document.getElementById("res-msg").textContent=nivel.msg;
+  var bd=document.getElementById("res-breakdown");
+  bd.innerHTML=["Verdadero/Falso","Relacionar defecto","Accion correcta","Memory lecciones"].map(function(n,i){
+    var k=["a1","a2","a3","a4"][i];
+    var max=[8,5,8,10][i];
+    var c=["#DC2626","#2563EB","#D97706","#7C3AED"][i];
+    return '<div class="result-row"><span class="result-row-s" style="color:'+c+'">'+n+'</span><span class="result-row-pts">'+score[k]+' / '+max+'</span></div>';
+  }).join("");
+  var now=new Date();
+  var fecha=now.toLocaleDateString("es-AR",{day:"2-digit",month:"2-digit",year:"numeric"});
+  var hora=now.toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"});
+  document.getElementById("res-reg-rows").innerHTML=
+    '<div class="reg-row"><span class="reg-key">Nombre</span><span class="reg-val">'+userName+'</span></div>'+
+    '<div class="reg-row"><span class="reg-key">Fecha</span><span class="reg-val">'+fecha+' '+hora+'</span></div>'+
+    '<div class="reg-row"><span class="reg-key">Puntaje</span><span class="reg-val">'+total+'/26</span></div>'+
+    '<div class="reg-row"><span class="reg-key">Nivel</span><span class="reg-val">'+nivel.label+'</span></div>';
+  goScreen("s-result");
+}
+function reiniciar(){
+  score={a1:0,a2:0,a3:0,a4:0};
+  document.getElementById("nombre-input").value="";
+  document.getElementById("btn-start").disabled=true;
+  goScreen("s-welcome");
+}
+
+/* === ADMIN === */
+function saveReg(nombre,total,nivel,bd){
+  var rs=loadRegs(),now=new Date();
+  rs.push({nombre:nombre,total:total,nivel:nivel,
+    a1:bd.a1||0,a2:bd.a2||0,a3:bd.a3||0,a4:bd.a4||0,
+    fecha:now.toLocaleDateString("es-AR",{day:"2-digit",month:"2-digit",year:"numeric"}),
+    hora:now.toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"}),
+    ts:now.getTime()});
+  try{localStorage.setItem(REG_KEY,JSON.stringify(rs));}catch(e){}
+}
+function loadRegs(){try{return JSON.parse(localStorage.getItem(REG_KEY)||"[]");}catch(e){return[];}}
+function openModal(){
+  document.getElementById("adm-modal").className="modal-ov open";
+  document.getElementById("adm-pwd").value="";
+  document.getElementById("adm-err").style.display="none";
+  setTimeout(function(){document.getElementById("adm-pwd").focus();},120);
+}
+function closeModal(){document.getElementById("adm-modal").className="modal-ov";}
+function checkPwd(){
+  var v=document.getElementById("adm-pwd").value.trim().toUpperCase();
+  if(v==="HORSE ARGENTINA"){closeModal();renderAdmin();goScreen("s-admin");}
+  else{document.getElementById("adm-err").style.display="block";document.getElementById("adm-pwd").value="";}
+}
+var NC={"EXPERTO EN CALIDAD":["#D97706","#FEF3C7"],"MUY BIEN":["#2563EB","#DBEAFE"],"AVANZADO":["#16A34A","#DCFCE7"],"EN PROGRESO":["#7C3AED","#F3E8FF"],"INICIANDO":["#DC2626","#FEE2E2"]};
+function renderAdmin(){
+  var rs=loadRegs(),stats=document.getElementById("adm-stats"),list=document.getElementById("adm-list");
+  if(!rs.length){stats.innerHTML="";list.innerHTML='<div class="adm-empty">Todavia no hay registros</div>';return;}
+  var avg=Math.round(rs.reduce(function(a,r){return a+r.total;},0)/rs.length);
+  var best=rs.reduce(function(a,r){return r.total>a.total?r:a;});
+  var bc=NC[best.nivel]||["#657E8E","#F3F4F6"];
+  stats.innerHTML=
+    '<div class="adm-stat"><div class="adm-stat-n" style="color:#FE6300">'+rs.length+'</div><div class="adm-stat-l">Participantes</div></div>'+
+    '<div class="adm-stat"><div class="adm-stat-n" style="color:#2563EB">'+avg+'/26</div><div class="adm-stat-l">Promedio</div></div>'+
+    '<div class="adm-stat"><div class="adm-stat-n" style="color:'+bc[0]+';font-size:12px">'+best.nombre+'</div><div class="adm-stat-l">Mejor ('+best.total+' pts)</div></div>';
+  list.innerHTML=rs.slice().sort(function(a,b){return b.ts-a.ts;}).map(function(r,i){
+    var c=NC[r.nivel]||["#657E8E","#F3F4F6"];
+    return '<div class="adm-row">'+
+      '<div class="adm-name">'+r.nombre+'</div>'+
+      '<div class="adm-pts">'+r.total+'</div>'+
+      '<div class="adm-nivel"><span style="background:'+c[1]+';color:'+c[0]+'">'+r.nivel+'</span></div>'+
+      '<div class="adm-date">'+r.fecha+'<br>'+r.hora+'</div></div>';
+  }).join("");
+}
+function exportCSV(){
+  var rs=loadRegs();if(!rs.length)return;
+  var rows=["Nombre,Puntaje,Nivel,Act1,Act2,Act3,Act4,Fecha,Hora"];
+  rs.forEach(function(r){rows.push([r.nombre,r.total,r.nivel,r.a1,r.a2,r.a3,r.a4,r.fecha,r.hora].join(","));});
+  var blob=new Blob([rows.join("\n")],{type:"text/csv;charset=utf-8;"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="resultados_alertas_calidad_horse.csv";a.click();
+}
+function clearAll(){
+  if(confirm("Borrar todos los registros? Esta accion no se puede deshacer.")){
+    localStorage.removeItem(REG_KEY);renderAdmin();
+  }
+}
+</script>
+</body>
+</html>
